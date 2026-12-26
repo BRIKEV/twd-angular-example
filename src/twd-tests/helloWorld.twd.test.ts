@@ -20,4 +20,15 @@ describe("Hello World Page", () => {
     await userEvent.click(counterButton);
     twd.should(counterButton, 'have.text', 'Count is 3');
   });
+
+  it("should start the counter again after leaving the page", async () => {
+    await twd.visit("/");
+    await userEvent.click(await screenDom.findByText("Count is 0"));
+    twd.should(await screenDom.findByText("Count is 1"), 'be.visible');
+
+    await twd.visit("/not-a-page");
+    await twd.visit("/");
+
+    twd.should(await screenDom.findByText("Count is 0"), 'be.visible');
+  });
 });

@@ -36,13 +36,7 @@ jobs:
           nohup npm run serve > json-server.log 2>&1 &
           npx wait-on http://localhost:3001/api/todos
 
-      - name: Start Angular dev server
-        run: |
-          nohup npm run start > ng.log 2>&1 &
-          npx wait-on http://localhost:4200
-        env:
-          CI: true
-
+      # Starts and stops the dev server too: see webServer in twd.config.json.
       - name: Run TWD tests
         uses: BRIKEV/twd-cli/.github/actions/run@main
         with:

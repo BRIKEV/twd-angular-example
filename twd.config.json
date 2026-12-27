@@ -1,5 +1,6 @@
 {
   "url": "http://localhost:4200",
+  "webServer": { "command": "npm run start -- --port 4200" },
   "coverage": false,
   "contracts": [
     {

@@ -17,7 +17,7 @@ Vite glob, so a `*.twd.test.ts` file that is not listed there never runs.
 
 ### Runner Commands
 
-twd-cli drives its own headless browser — only the dev server has to be up (`npm run serve:dev`).
+twd-cli drives its own headless browser and starts the Angular dev server from `webServer` in `twd.config.json`. Start the mock API first (`npm run serve`).
 
 ```bash
 # Run all tests

@@ -16,11 +16,6 @@ if (typeof TWD_ENABLED !== 'undefined' && TWD_ENABLED) {
     './twd-tests/todoList.twd.test.ts': () => import('./twd-tests/todoList.twd.test'),
   };
   initTWD(tests);
-  const { createBrowserClient } = await import('twd-relay/browser');
-  const client = createBrowserClient({
-    url: 'ws://localhost:9876/__twd/ws',
-  });
-  client.connect();
 } else if (typeof TWD_ENABLED === 'undefined') {
   console.warn('[TWD] TWD_ENABLED is not defined — add the `define` option to angular.json.');
 }

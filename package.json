@@ -4,13 +4,17 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "start:ci": "ng run twd-angular-example:serve-coverage",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve": "json-server --watch data/data.json --routes data/routes.json --port 3001",
     "serve:dev": "npm-run-all --parallel serve start",
     "test:ci": "npx twd-cli run",
-    "lint:twd": "twd-lint"
+    "lint:twd": "twd-lint",
+    "collect:coverage:text": "nyc report --reporter=text --temp-dir .nyc_output",
+    "collect:coverage:html": "nyc report --reporter=html --temp-dir .nyc_output",
+    "collect:coverage:lcov": "nyc report --reporter=lcov --temp-dir .nyc_output"
   },
   "prettier": {
     "printWidth": 100,
@@ -33,18 +37,22 @@
     "@angular/forms": "^21.0.8",
     "@angular/platform-browser": "^21.0.8",
     "@angular/router": "^21.0.8",
+    "@fontsource-variable/inter": "^5.0.0",
     "axios": "^1.13.2",
     "rxjs": "~7.8.2",
     "tslib": "^2.8.1"
   },
   "devDependencies": {
+    "@angular-devkit/architect": "~0.2102.24",
     "@angular/build": "^21.0.5",
     "@angular/cli": "^21.0.5",
     "@angular/compiler-cli": "^21.0.8",
     "@tailwindcss/postcss": "^4.1.18",
+    "istanbul-lib-instrument": "^6.0.3",
     "jsdom": "^27.4.0",
     "json-server": "^0.17.4",
     "npm-run-all": "^4.1.5",
+    "nyc": "^18.0.0",
     "postcss": "^8.5.6",
     "tailwindcss": "^4.1.18",
     "twd-cli": "1.17.0",

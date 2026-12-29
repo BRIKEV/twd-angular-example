@@ -12,12 +12,12 @@ declare const TWD_ENABLED: boolean | undefined;
 if (typeof TWD_ENABLED !== 'undefined' && TWD_ENABLED) {
   const { initTWD } = await import('twd-js/bundled');
   const tests = {
-    './twd-tests/helloWorld.twd.test.ts': () => import('./twd-tests/helloWorld.twd.test'),
+    './twd-tests/home.twd.test.ts': () => import('./twd-tests/home.twd.test'),
     './twd-tests/todoList.twd.test.ts': () => import('./twd-tests/todoList.twd.test'),
   };
-  initTWD(tests);
+  initTWD(tests, { search: true, pace: true });
 } else if (typeof TWD_ENABLED === 'undefined') {
-  console.warn('[TWD] TWD_ENABLED is not defined — add the `define` option to angular.json.');
+  console.warn('[TWD] TWD_ENABLED is not defined: add the `define` option to angular.json.');
 }
 
 bootstrapApplication(App, appConfig)

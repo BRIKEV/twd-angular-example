@@ -91,6 +91,7 @@
 
   /* The slanted dashes behind the hero of angular.dev, drawn with a mask. */
   .dashes {
+    @apply max-md:opacity-50;
     background: linear-gradient(90deg, #5c44e4, #f637e3 60%, #f0060b);
     mask-image:
       radial-gradient(closest-side, #000 20%, transparent),

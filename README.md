@@ -2,7 +2,7 @@
 
 A small todo app built with [Angular 21](https://angular.dev/) and tested with [TWD (Test While Developing)](https://twd.dev/). Use it to see what TWD gives you, one step at a time.
 
-![TWD sidebar next to an Angular todo app: a test types a title, a description and a date to create a todo, and then the whole suite turns green](docs/twd-sidebar.gif)
+![TWD sidebar next to an Angular todo app: a test goes through a form in three steps to plan a todo, and then the twelve tests run and turn green](docs/twd-sidebar.gif)
 
 Those are real tests, clicking through the real app in the browser. No backend is running: TWD mocks every request.
 
@@ -49,6 +49,7 @@ if (typeof TWD_ENABLED !== 'undefined' && TWD_ENABLED) {
   const tests = {
     './twd-tests/home.twd.test.ts': () => import('./twd-tests/home.twd.test'),
     './twd-tests/todoList.twd.test.ts': () => import('./twd-tests/todoList.twd.test'),
+    './twd-tests/planTodo.twd.test.ts': () => import('./twd-tests/planTodo.twd.test'),
   };
   initTWD(tests, { search: true, pace: true });
 }
@@ -100,6 +101,24 @@ The queries come from [Testing Library](https://testing-library.com/docs/queries
 There is no `TestBed`, no fixture and no `detectChanges()`: Angular renders as it does for a user. It updates the page a moment after a signal changes, so look for the result with `findBy*`, which waits, and not with `getBy*`.
 
 `twd.visit("/todos")` navigates with the Angular router. Each visit creates the component again, even when the path is the same, so its signals and forms start clean in every test.
+
+### Testing a reactive form
+
+The **Plan** page is a longer example: a form in three steps, made with Angular reactive forms. Each step is a form group and has to be valid before you can continue.
+
+![Angular form wizard recorded by TWD: the title, checklist, date, priority and reminder are filled in, and the review step creates the todo](docs/plan-wizard.gif)
+
+The tests in [`planTodo.twd.test.ts`](src/twd-tests/planTodo.twd.test.ts) never touch the `FormGroup`. They fill the fields by their label and check the messages, so they also cover the template:
+
+```ts
+await twd.visit("/plan");
+await userEvent.click(await screenDom.findByRole("button", { name: "Continue" }));
+
+expect(await screenDom.findAllByText("This field is required.")).to.have.length(2);
+twd.should(await screenDom.findByLabelText("Title"), "be.focused");
+```
+
+One of them found a bug while this page was being written. The API answers 409 when a title is taken, and the page went back to the first step and called `setErrors()` on the title. The message never appeared: `formControlName` validates the control again when the step is rendered, and that removes the error. A validator now checks the taken titles instead.
 
 More: [writing tests](https://twd.dev/writing-tests) and [API mocking](https://twd.dev/api-mocking).
 
@@ -208,7 +227,7 @@ contracts/               # OpenAPI spec the mocks are checked against
 public/mock-sw.js        # TWD service worker, only used in development
 src/
 ├── api/                 # API client
-├── app/                 # Routes, navigation, Home, Todos and Not found pages
+├── app/                 # Routes, navigation, Home, Todos, Plan and Not found pages
 ├── main.ts              # Starts TWD in development, then the app
 ├── styles.css           # Tailwind theme
 └── twd-tests/           # TWD tests and their mocks

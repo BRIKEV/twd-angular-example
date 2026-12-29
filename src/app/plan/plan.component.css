@@ -1,0 +1,24 @@
+.progress {
+  background: var(--brand-gradient);
+  transition: width 350ms ease-out;
+}
+
+.step-in {
+  animation: step-in 250ms ease-out;
+}
+
+@keyframes step-in {
+  from {
+    transform: translateX(24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress {
+    transition: none;
+  }
+
+  .step-in {
+    animation: none;
+  }
+}

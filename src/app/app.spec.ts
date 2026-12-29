@@ -15,6 +15,6 @@ describe('App', () => {
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
     const links = [...element.querySelectorAll('nav a')].map((link) => link.textContent?.trim());
-    expect(links).toEqual(['Home', 'Todos']);
+    expect(links).toEqual(['Home', 'Todos', 'Plan']);
   });
 });

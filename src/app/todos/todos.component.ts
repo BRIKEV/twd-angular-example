@@ -1,13 +1,14 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, TitleCasePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { createTodo, deleteTodo, fetchTodos, type NewTodo, type Todo } from '../../api/todos';
 
 const EMPTY_TODO: NewTodo = { title: '', description: '', date: '' };
 
 @Component({
   selector: 'app-todos',
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, FormsModule, RouterLink, TitleCasePipe],
   templateUrl: './todos.component.html',
 })
 export class TodosComponent implements OnInit {

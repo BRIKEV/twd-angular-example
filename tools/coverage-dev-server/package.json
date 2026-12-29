@@ -1,0 +1,6 @@
+{
+  "name": "coverage-dev-server",
+  "private": true,
+  "type": "commonjs",
+  "builders": "./builders.json"
+}

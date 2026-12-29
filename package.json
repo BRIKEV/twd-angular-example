@@ -8,7 +8,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "serve": "json-server --watch data/data.json --routes data/routes.json --port 3001",
+    "serve": "json-server --watch data/data.json --routes data/routes.json --middlewares data/unique-titles.js --port 3001",
     "serve:dev": "npm-run-all --parallel serve start",
     "test:ci": "npx twd-cli run",
     "lint:twd": "twd-lint",

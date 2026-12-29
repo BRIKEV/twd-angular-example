@@ -46,6 +46,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Another todo already has this title",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TitleTaken"
+                }
+              }
+            }
           }
         }
       }
@@ -100,6 +110,25 @@
           },
           "date": {
             "type": "string"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "checklist": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string"
+            }
+          },
+          "reminderEmail": {
+            "type": "string",
+            "format": "email"
           }
         }
       },
@@ -119,6 +148,43 @@
           },
           "date": {
             "type": "string"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "checklist": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string"
+            }
+          },
+          "reminderEmail": {
+            "type": "string",
+            "format": "email"
+          }
+        }
+      },
+      "TitleTaken": {
+        "type": "object",
+        "required": [
+          "message",
+          "field"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string",
+            "enum": [
+              "title"
+            ]
           }
         }
       }

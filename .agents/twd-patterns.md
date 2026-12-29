@@ -53,6 +53,7 @@ import { describe, it, beforeEach, afterEach } from "twd-js/runner";
 ```typescript
 await twd.visit("/");
 await twd.visit("/todos");
+await twd.visit("/plan");
 ```
 
 ## Standard beforeEach / afterEach
@@ -67,6 +68,8 @@ The app has no store: each page keeps its state in signals of its component. `tw
 
 The todos page loads the list again after a create or a delete. Mock `GET /api/todos` with the new list before the click, and check the result with `findBy*` or `twd.waitFor`, never `getAllBy*`.
 
+The plan page is a reactive form in three steps. Fill the fields by label, move with the "Continue" button and wait for the heading of the next step before using its fields. Its date must not be in the past: use one far in the future.
+
 ## API Service Types
 
 Service/API types are located in: `src/api`
@@ -76,7 +79,7 @@ The axios client points at `http://localhost:3001/api` (json-server, `npm run se
 
 ## Contract Validation
 
-`twd.config.json` validates mocks under `/api` against `contracts/todos-3.0.json` in strict `error` mode: a mock response that does not match the spec fails the run. The statuses are those of json-server: 201 for a create, 200 with `{}` for a delete.
+`twd.config.json` validates mocks under `/api` against `contracts/todos-3.0.json` in strict `error` mode: a mock response that does not match the spec fails the run. The statuses are those of json-server: 201 for a create, 200 with `{}` for a delete. `data/unique-titles.js` adds the 409 for a repeated title.
 
 ## CSS
 

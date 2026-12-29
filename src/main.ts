@@ -14,6 +14,7 @@ if (typeof TWD_ENABLED !== 'undefined' && TWD_ENABLED) {
   const tests = {
     './twd-tests/home.twd.test.ts': () => import('./twd-tests/home.twd.test'),
     './twd-tests/todoList.twd.test.ts': () => import('./twd-tests/todoList.twd.test'),
+    './twd-tests/planTodo.twd.test.ts': () => import('./twd-tests/planTodo.twd.test'),
   };
   initTWD(tests, { search: true, pace: true });
 } else if (typeof TWD_ENABLED === 'undefined') {

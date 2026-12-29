@@ -1,0 +1,9 @@
+{
+  "id": "3",
+  "title": "Prepare the release",
+  "description": "Everything the team needs before Friday",
+  "date": "2035-06-14",
+  "priority": "high",
+  "checklist": ["Write the changelog", "Tag the version"],
+  "reminderEmail": "ada@example.com"
+}

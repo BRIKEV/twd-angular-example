@@ -26,4 +26,15 @@ describe("Home Page", () => {
     twd.should(await screenDom.findByRole("heading", { name: "Welcome to TWD" }), "be.visible");
     await twd.url().should("have.pathname", "/");
   });
+
+  it("should start the counter again after leaving the page", async () => {
+    await twd.visit("/");
+    await userEvent.click(await screenDom.findByRole("button", { name: "Count is 0" }));
+    twd.should(await screenDom.findByRole("button", { name: "Count is 1" }), "be.visible");
+
+    await twd.visit("/nothing-here");
+    await twd.visit("/");
+
+    twd.should(await screenDom.findByRole("button", { name: "Count is 0" }), "be.visible");
+  });
 });

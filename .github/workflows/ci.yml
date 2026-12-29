@@ -31,13 +31,14 @@ jobs:
       - name: Lint TWD tests
         run: npm run lint:twd
 
-      - name: Start mock API
-        run: |
-          nohup npm run serve > json-server.log 2>&1 &
-          npx wait-on http://localhost:3001/api/todos
-
-      # Starts and stops the dev server too: see webServer in twd.config.json.
+      # Starts the app from webServer in twd.config.json, and stops it afterwards.
+      # That command (start:ci) turns on code coverage.
       - name: Run TWD tests
         uses: BRIKEV/twd-cli/.github/actions/run@main
         with:
           contract-report: 'true'
+        env:
+          CI: true
+
+      - name: Display coverage
+        run: npm run collect:coverage:text

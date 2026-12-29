@@ -1,3 +1,101 @@
-/* You can add global styles to this file, and also import other style files */
-
+@import "@fontsource-variable/inter";
 @import "tailwindcss";
+
+/* A dark theme inspired by angular.dev: near-black surfaces, thin borders and
+   one red to pink to violet gradient. */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-page: #0f0f11;
+  --color-panel: #17171b;
+  --color-line: #33323a;
+  --color-field: #7a7885;
+  --color-ink: #faf9fd;
+  --color-muted: #b0aebb;
+  --color-accent: #f3b4ff;
+  --color-danger: #ff8f9f;
+  --color-success: #8ce8b0;
+}
+
+:root {
+  color-scheme: dark;
+  --brand-gradient: linear-gradient(90deg, #f0060b, #e5179b 50%, #8514f5);
+  --brand-gradient-soft: linear-gradient(90deg, #ff9a9d, #f7a8ff 55%, #c9a6ff);
+}
+
+@layer base {
+  body {
+    @apply bg-page text-ink font-sans antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-medium tracking-tight;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded px-5 py-2.5 text-sm font-semibold text-ink transition;
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--color-page), var(--color-page)) padding-box,
+      var(--brand-gradient) border-box;
+  }
+
+  .btn:hover:not(:disabled) {
+    box-shadow: 0 0 22px rgb(229 23 155 / 0.35);
+  }
+
+  .btn-primary {
+    background: linear-gradient(90deg, #d10a3c, #c4127f 50%, #7a12e0) border-box;
+  }
+
+  .btn-plain {
+    @apply border-line bg-none bg-transparent text-muted;
+  }
+
+  .btn-plain:hover:not(:disabled) {
+    @apply border-field text-ink shadow-none;
+  }
+
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+
+  .panel {
+    @apply rounded-md border border-line bg-panel p-6;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-ink;
+  }
+
+  .field {
+    @apply w-full rounded border border-field bg-page px-3.5 py-2.5 text-ink transition placeholder:text-muted/70 focus:border-accent;
+  }
+
+  .alert {
+    @apply rounded border border-danger/50 bg-danger/10 px-4 py-3 text-sm text-danger;
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent;
+    background-image: var(--brand-gradient-soft);
+  }
+
+  /* The slanted dashes behind the hero of angular.dev, drawn with a mask. */
+  .dashes {
+    @apply max-md:opacity-50;
+    background: linear-gradient(90deg, #5c44e4, #f637e3 60%, #f0060b);
+    mask-image:
+      radial-gradient(closest-side, #000 20%, transparent),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M9 14l4-6' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");
+    mask-composite: intersect;
+  }
+}

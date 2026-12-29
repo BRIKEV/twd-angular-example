@@ -1,80 +1,66 @@
-import { Component, signal, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { fetchTodos, createTodo, deleteTodo, type Todo } from '../../api/todos';
+import { createTodo, deleteTodo, fetchTodos, type NewTodo, type Todo } from '../../api/todos';
+
+const EMPTY_TODO: NewTodo = { title: '', description: '', date: '' };
 
 @Component({
   selector: 'app-todos',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [DatePipe, FormsModule],
   templateUrl: './todos.component.html',
 })
 export class TodosComponent implements OnInit {
-  protected todos = signal<Todo[]>([]);
-  protected isLoading = signal(false);
-  protected newTodo = signal({
-    title: '',
-    description: '',
-    date: '',
-  });
+  protected readonly todos = signal<Todo[]>([]);
+  protected readonly isLoading = signal(false);
+  protected readonly listError = signal('');
+  protected readonly newTodo = signal(EMPTY_TODO);
+  protected readonly formError = signal('');
 
   async ngOnInit() {
-    await this.loadTodos();
-  }
-
-  async loadTodos() {
     this.isLoading.set(true);
-    try {
-      const data = await fetchTodos();
-      this.todos.set(data);
-    } catch (error) {
-      console.error('Failed to load todos:', error);
-    } finally {
-      this.isLoading.set(false);
-    }
+    await this.loadTodos();
+    this.isLoading.set(false);
   }
 
-  async handleCreateTodo() {
+  protected updateNewTodo(changes: Partial<NewTodo>) {
+    this.newTodo.update((todo) => ({ ...todo, ...changes }));
+  }
+
+  protected async handleCreateTodo() {
     const todo = this.newTodo();
     if (!todo.title || !todo.description || !todo.date) {
+      this.formError.set('Add a title, a description and a date.');
       return;
     }
 
+    this.formError.set('');
     try {
-      await createTodo({
-        title: todo.title,
-        description: todo.description,
-        date: todo.date,
-      });
-      this.newTodo.set({
-        title: '',
-        description: '',
-        date: '',
-      });
-      await this.loadTodos();
-    } catch (error) {
-      console.error('Failed to create todo:', error);
+      await createTodo(todo);
+    } catch {
+      this.formError.set('The todo could not be created. Try again.');
+      return;
     }
+    this.newTodo.set(EMPTY_TODO);
+    await this.loadTodos();
   }
 
-  async handleDeleteTodo(id: string) {
+  protected async handleDeleteTodo(todo: Todo) {
     try {
-      await deleteTodo(id);
-      await this.loadTodos();
-    } catch (error) {
-      console.error('Failed to delete todo:', error);
+      await deleteTodo(todo.id);
+    } catch {
+      this.listError.set(`"${todo.title}" could not be deleted. Try again.`);
+      return;
     }
+    await this.loadTodos();
   }
 
-  updateTitle(value: string) {
-    this.newTodo.update(todo => ({ ...todo, title: value }));
-  }
-
-  updateDescription(value: string) {
-    this.newTodo.update(todo => ({ ...todo, description: value }));
-  }
-
-  updateDate(value: string) {
-    this.newTodo.update(todo => ({ ...todo, date: value }));
+  private async loadTodos() {
+    try {
+      this.todos.set(await fetchTodos());
+      this.listError.set('');
+    } catch {
+      this.listError.set('The todos could not be loaded. Reload the page to try again.');
+    }
   }
 }

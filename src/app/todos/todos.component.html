@@ -1,95 +1,90 @@
-<div class="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-  <div class="max-w-2xl mx-auto">
-    <h1 class="text-4xl font-bold text-gray-900 mb-8">My Todos</h1>
+<div class="mx-auto max-w-3xl px-4 py-10 sm:px-8">
+  <h1 class="mb-8 text-4xl">My todos</h1>
 
-    <!-- Create Todo Form -->
-    <div class="bg-white rounded-lg shadow-md p-6 mb-8">
-      <h2 class="text-xl font-semibold text-gray-900 mb-4">Create a New Todo</h2>
-      <form (ngSubmit)="handleCreateTodo()" class="space-y-4">
-        <div>
-          <label for="title" class="block text-sm font-medium text-gray-700 mb-1">
-            Title
-          </label>
-          <input
-            id="title"
-            [ngModel]="newTodo().title"
-            (ngModelChange)="updateTitle($event)"
-            name="title"
-            type="text"
-            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
-            placeholder="Enter todo title"
-          />
-        </div>
+  <section class="panel mb-10" aria-labelledby="create-heading">
+    <h2 id="create-heading" class="mb-5 text-xl">Create a todo</h2>
+    <form (ngSubmit)="handleCreateTodo()" class="grid gap-4 sm:grid-cols-[1fr_12rem]">
+      <div>
+        <label for="title" class="label">Title</label>
+        <input
+          id="title"
+          name="title"
+          type="text"
+          class="field"
+          placeholder="Learn signals"
+          [ngModel]="newTodo().title"
+          (ngModelChange)="updateNewTodo({ title: $event })"
+        />
+      </div>
 
-        <div>
-          <label for="description" class="block text-sm font-medium text-gray-700 mb-1">
-            Description
-          </label>
-          <textarea
-            id="description"
-            [ngModel]="newTodo().description"
-            (ngModelChange)="updateDescription($event)"
-            name="description"
-            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
-            placeholder="Enter todo description"
-            rows="3"
-          ></textarea>
-        </div>
+      <div>
+        <label for="date" class="label">Date</label>
+        <input
+          id="date"
+          name="date"
+          type="date"
+          class="field"
+          [ngModel]="newTodo().date"
+          (ngModelChange)="updateNewTodo({ date: $event })"
+        />
+      </div>
 
-        <div>
-          <label for="date" class="block text-sm font-medium text-gray-700 mb-1">
-            Date
-          </label>
-          <input
-            id="date"
-            [ngModel]="newTodo().date"
-            (ngModelChange)="updateDate($event)"
-            name="date"
-            type="date"
-            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
-          />
-        </div>
+      <div class="sm:col-span-2">
+        <label for="description" class="label">Description</label>
+        <textarea
+          id="description"
+          name="description"
+          class="field"
+          placeholder="Read the guide and try it in the counter"
+          rows="2"
+          [ngModel]="newTodo().description"
+          (ngModelChange)="updateNewTodo({ description: $event })"
+        ></textarea>
+      </div>
 
-        <button
-          type="submit"
-          class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200"
-        >
-          Create Todo
-        </button>
-      </form>
-    </div>
-
-    <!-- Todo List -->
-    <div class="space-y-4">
-      <h2 class="text-xl font-semibold text-gray-900">Todo Items</h2>
-
-      @if (isLoading()) {
-        <div class="text-center text-gray-500">
-          Loading todos...
-        </div>
-      } @else if (todos().length === 0) {
-        <div class="bg-white rounded-lg shadow-md p-6 text-center">
-          <p class="text-gray-500">No todos yet. Create one above!</p>
-        </div>
-      } @else {
-        <div class="space-y-4">
-          @for (todo of todos(); track todo.id) {
-            <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition duration-200">
-              <div class="flex justify-between items-start mb-2">
-                <h3 class="text-lg font-semibold text-gray-900">{{ todo.title }}</h3>
-                <button
-                  (click)="handleDeleteTodo(todo.id)"
-                  class="bg-red-600 hover:bg-red-700 text-white font-semibold py-1 px-3 rounded transition duration-200"
-                >
-                  Delete
-                </button>
-              </div>
-              <p class="text-gray-600 mb-3">{{ todo.description }}</p>
-              <p class="text-sm text-gray-500">Date: {{ todo.date }}</p>
-            </div>
-          }
-        </div>
+      @if (formError(); as message) {
+        <p role="alert" class="alert sm:col-span-2">{{ message }}</p>
       }
-    </div>
-  </div>
+
+      <button type="submit" class="btn btn-primary sm:col-span-2 sm:justify-self-start">
+        Create todo
+      </button>
+    </form>
+  </section>
+
+  <section aria-labelledby="list-heading">
+    <h2 id="list-heading" class="mb-4 text-xl">Todo items</h2>
+
+    @if (listError(); as message) {
+      <p role="alert" class="alert mb-4">{{ message }}</p>
+    }
+
+    @if (isLoading()) {
+      <p role="status" class="text-muted">Loading todos...</p>
+    } @else if (todos().length > 0) {
+      <ul class="space-y-3">
+        @for (todo of todos(); track todo.id) {
+          <li class="panel flex items-start justify-between gap-4 p-5">
+            <div class="min-w-0">
+              <h3 class="text-lg break-words">{{ todo.title }}</h3>
+              <p class="text-muted mt-1 break-words">{{ todo.description }}</p>
+              <time class="text-accent mt-3 block text-sm" [attr.datetime]="todo.date">
+                {{ todo.date | date: 'mediumDate' }}
+              </time>
+            </div>
+            <button
+              type="button"
+              class="btn btn-plain px-3 py-1.5"
+              [attr.aria-label]="'Delete ' + todo.title"
+              (click)="handleDeleteTodo(todo)"
+            >
+              Delete
+            </button>
+          </li>
+        }
+      </ul>
+    } @else if (!listError()) {
+      <p class="panel text-muted text-center">No todos yet. Create one above!</p>
+    }
+  </section>
 </div>

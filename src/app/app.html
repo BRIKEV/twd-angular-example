@@ -1,1 +1,36 @@
-<router-outlet></router-outlet>
+<div class="flex min-h-screen flex-col md:flex-row">
+  <header
+    class="border-line z-10 flex items-center gap-2 border-b px-4 py-3 md:sticky md:top-0 md:h-screen md:w-28 md:flex-col md:gap-8 md:border-r md:border-b-0 md:px-0 md:py-8"
+  >
+    <a routerLink="/" class="text-gradient text-lg font-bold tracking-tight">TWD</a>
+    <nav aria-label="Main" class="ml-auto flex md:ml-0 md:w-full md:flex-col md:gap-2">
+      @for (link of links; track link.path) {
+        <a
+          [routerLink]="link.path"
+          routerLinkActive="text-ink md:border-accent"
+          [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
+          class="text-muted hover:text-ink flex items-center gap-2 border-transparent px-3 py-2 text-sm transition md:flex-col md:border-l-2 md:py-4"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="size-5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path [attr.d]="link.icon" />
+          </svg>
+          {{ link.label }}
+        </a>
+      }
+    </nav>
+  </header>
+
+  <main class="relative min-w-0 flex-1 overflow-hidden">
+    <router-outlet />
+  </main>
+</div>

@@ -37,7 +37,7 @@
           }
         },
         "responses": {
-          "200": {
+          "201": {
             "description": "Created todo",
             "content": {
               "application/json": {
@@ -64,8 +64,15 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": "Todo deleted"
+          "200": {
+            "description": "Todo deleted. The body is an empty object",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         }
       }
@@ -75,7 +82,12 @@
     "schemas": {
       "Todo": {
         "type": "object",
-        "required": ["id", "title", "description", "date"],
+        "required": [
+          "id",
+          "title",
+          "description",
+          "date"
+        ],
         "properties": {
           "id": {
             "type": "string"
@@ -93,7 +105,11 @@
       },
       "NewTodo": {
         "type": "object",
-        "required": ["title", "description", "date"],
+        "required": [
+          "title",
+          "description",
+          "date"
+        ],
         "properties": {
           "title": {
             "type": "string"

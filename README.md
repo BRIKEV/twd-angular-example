@@ -1,157 +1,233 @@
-# TWD Angular Example
+# TWD + Angular: a mini tutorial
 
-This is a showcase project demonstrating how to use [TWD (Test Web Dev)](https://brikev.github.io/twd/) with Angular for testing web applications. TWD is a powerful testing framework that allows you to write tests that interact with your web app like a real user would.
+A small todo app built with [Angular 21](https://angular.dev/) and tested with [TWD (Test While Developing)](https://twd.dev/). Use it to see what TWD gives you, one step at a time.
 
-## About TWD
+![TWD sidebar next to an Angular todo app: a test types a title, a description and a date to create a todo, and then the whole suite turns green](docs/twd-sidebar.gif)
 
-[TWD](https://brikev.github.io/twd/) is a comprehensive testing framework for web applications. It provides:
-- User-centric testing approach
-- Integration with modern development workflows
-- Support for multiple frameworks including Angular
+Those are real tests, clicking through the real app in the browser. No backend is running: TWD mocks every request.
 
-## Features
+| Step | What you get |
+|---|---|
+| [1. Watch tests in the browser](#1-watch-tests-in-the-browser) | A sidebar next to your app that runs tests while you code |
+| [2. Read a test](#2-read-a-test) | Mock the API, use the page, check the result |
+| [3. Run them headlessly](#3-run-them-headlessly) | The same tests in the terminal, ready for CI |
+| [4. Contract testing](#4-contract-testing) | Mocks that cannot drift from your OpenAPI spec |
+| [5. Code coverage](#5-code-coverage) | Which lines your tests never reach |
+| [6. Video of a test](#6-video-of-a-test) | A clip for whoever reviews your pull request |
+| [7. All of it in CI](#7-all-of-it-in-ci) | Two short GitHub Actions workflows |
 
-This showcase includes:
-- **Home Page** (`/`) - Counter component demonstrating basic interactions
-- **Todo List** (`/todos`) - Full CRUD operations with API integration
-- **TWD Tests** - Comprehensive test scenarios for both pages
+## Start
 
-## Development server
-
-To start a local development server, run:
-
-```bash
+```sh
+npm install
 npm start
 ```
 
-Or alternatively:
+Open <http://localhost:4200>. The TWD sidebar is on the left.
 
-```bash
-ng serve
-```
+You don't need an API to run the tests. To use the app by hand, run `npm run serve:dev` instead: it also starts a JSON Server on port 3001.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## 1. Watch tests in the browser
 
-When running in development mode, TWD will automatically load and initialize its testing framework from the test files in `src/twd-tests/`.
+In the sidebar:
 
-## Code scaffolding
+- Press **Run All**, or the play button next to one test.
+- Set **Speed** to 300 or 600 ms to follow each step.
+- Click through the log of a test to see every query, event and assertion.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Now edit [`src/twd-tests/todoList.twd.test.ts`](src/twd-tests/todoList.twd.test.ts) and save. The page reloads with your change, ready to run again.
 
-```bash
-ng generate component component-name
-```
+### Setup in Angular
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+The Angular CLI does not load Vite plugins, so the `twd()` plugin is not an option. Three small pieces replace it.
 
-```bash
-ng generate --help
-```
+**Start TWD in [`src/main.ts`](src/main.ts)**, before the app. Tests are listed by hand, because there is no `import.meta.glob`. A test file that is not in the list never runs:
 
-## Building
-
-To build the project for production, run:
-
-```bash
-npm run build
-```
-
-Or alternatively:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-### Keeping TWD out of production builds
-
-TWD is not tree-shaken automatically. It is excluded by a build-time constant, `TWD_ENABLED`, injected through the `define` option in `angular.json`:
-
-```jsonc
-"build": {
-  "options": {
-    "define": { "TWD_ENABLED": "false" }   // default: off
-  },
-  "configurations": {
-    "development": {
-      "define": { "TWD_ENABLED": "true" }  // opt in for dev only
-    }
-  }
+```ts
+if (typeof TWD_ENABLED !== 'undefined' && TWD_ENABLED) {
+  const { initTWD } = await import('twd-js/bundled');
+  const tests = {
+    './twd-tests/home.twd.test.ts': () => import('./twd-tests/home.twd.test'),
+    './twd-tests/todoList.twd.test.ts': () => import('./twd-tests/todoList.twd.test'),
+  };
+  initTWD(tests, { search: true, pace: true });
 }
 ```
 
-Because `TWD_ENABLED` is a literal by the time esbuild sees it, the whole `if` block in `src/main.ts` is dead-code eliminated and none of its lazy chunks are emitted. Measured in this repo:
+**Define `TWD_ENABLED` in [`angular.json`](angular.json)**: `"false"` by default and `"true"` in the `development` configuration. It is a constant, so the production build removes the whole block. With `isDevMode()`, a function call, the build cannot do that and `dist/` gets five more scripts that nobody loads.
 
-| `src/main.ts` guard | `dist/.../browser` | JS chunks |
+**Keep the mock service worker in `public/`**. Create it with this command, and run it again when you update `twd-js`:
+
+```sh
+npx twd-js init public
+```
+
+The `production` configuration leaves `mock-sw.js` out of the build.
+
+More: [Angular setup](https://twd.dev/frameworks#angular).
+
+## 2. Read a test
+
+Most tests have three parts: mock, act and check. This is a shorter version of one in `todoList.twd.test.ts`:
+
+```ts
+it("should delete a todo", async () => {
+  // 1. Mock the API, always before the visit
+  await twd.mockRequest("getTodoList", {
+    method: "GET",
+    url: "/api/todos",
+    response: todoListMock,
+    status: 200,
+  });
+  await twd.mockRequest("deleteTodo", {
+    method: "DELETE",
+    url: "/api/todos/1",
+    response: {},
+    status: 200,
+  });
+
+  // 2. Use the page as a person would
+  await twd.visit("/todos");
+  await userEvent.click(await screenDom.findByRole("button", { name: "Delete Learn TWD" }));
+
+  // 3. Check what happened
+  await twd.waitForRequest("deleteTodo");
+});
+```
+
+The queries come from [Testing Library](https://testing-library.com/docs/queries/about/), so they find elements by role, label or text.
+
+There is no `TestBed`, no fixture and no `detectChanges()`: Angular renders as it does for a user. It updates the page a moment after a signal changes, so look for the result with `findBy*`, which waits, and not with `getBy*`.
+
+`twd.visit("/todos")` navigates with the Angular router. Each visit creates the component again, even when the path is the same, so its signals and forms start clean in every test.
+
+More: [writing tests](https://twd.dev/writing-tests) and [API mocking](https://twd.dev/api-mocking).
+
+## 3. Run them headlessly
+
+```sh
+npm run test:ci
+```
+
+[`twd-cli`](https://twd.dev/ci-execution) starts the dev server, runs the tests in headless Chrome and stops the server. It writes a report to `.twd/report/index.html`.
+
+Some useful options:
+
+```sh
+# Only the tests whose name matches
+npx twd-cli run --test "create a todo"
+
+# Look for flaky tests: slow down the CPU and repeat
+npx twd-cli run --cpu-throttle 6 --repeat 5
+```
+
+Lint the tests in seconds, without a browser:
+
+```sh
+npm run lint:twd
+```
+
+## 4. Contract testing
+
+A mock can be wrong and the test still passes. To avoid that, `twd-cli` checks every mock against [`contracts/todos-3.0.json`](contracts/todos-3.0.json), the OpenAPI spec of the API.
+
+Try it. In [`src/twd-tests/mocks/todoList.json`](src/twd-tests/mocks/todoList.json), add a field to the first todo that the API does not have:
+
+```diff
+  "id": "1",
++ "rocket": true,
+  "title": "Learn TWD",
+```
+
+Run `npm run test:ci` again. The tests still pass, but the run now fails:
+
+```
+MOCK ✗ GET /todos (200) — mock "getTodoList" — in "Todo List Page > should display the todo list"
+  → response[0].rocket: unexpected property "rocket"
+```
+
+The setup is in [`twd.config.json`](twd.config.json):
+
+```json
+"contracts": [
+  {
+    "source": "./contracts/todos-3.0.json",
+    "baseUrl": "/api",
+    "mode": "error",
+    "strict": true
+  }
+]
+```
+
+You will also see warnings (⚠) for responses the spec does not describe, here the 500 errors that some tests simulate. They don't fail the run.
+
+More: [contract testing](https://twd.dev/contract-testing).
+
+## 5. Code coverage
+
+`npm run test:ci` also collects coverage. Print it, or open it as a page:
+
+```sh
+npm run collect:coverage:text
+npm run collect:coverage:html   # then open coverage/index.html
+```
+
+If `npm start` is still running, stop it first. `twd-cli` would use that server, which has no coverage turned on.
+
+`ng serve` has no option to measure coverage, so this repo adds one. [`tools/coverage-dev-server`](tools/coverage-dev-server/index.js) is a small Angular CLI builder: it runs the normal dev server and passes the compiled app through Istanbul. `npm run start:ci` uses it and `npm start` does not. It relies on `executeDevServerBuilder`, which Angular marks as experimental, so check it when you update to a new major.
+
+Look at the uncovered lines rather than the total. In `todos.component.ts` they show an error case with no test yet, a delete that fails: a good first one to write yourself.
+
+More: [coverage](https://twd.dev/coverage).
+
+## 6. Video of a test
+
+```sh
+npx twd-cli run --record --test "create a todo"
+```
+
+This needs [ffmpeg](https://ffmpeg.org/) 8 or later. You get one clip per test in `.twd/report/recordings/`, without the sidebar.
+
+In a pull request, add the `record` label. The recording workflow then records the tests the branch added and comments a link to the videos. See it in [#3](https://github.com/BRIKEV/twd-angular-example/pull/3).
+
+The size and speed of the clips are under `record` in `twd.config.json`.
+
+More: [recording](https://twd.dev/recording).
+
+## 7. All of it in CI
+
+| Workflow | When it runs | What it does |
 |---|---|---|
-| `if (isDevMode())` | 912 K | 10 |
-| `if (typeof TWD_ENABLED !== 'undefined' && TWD_ENABLED)` | 332 K | 2 |
+| [`ci.yml`](.github/workflows/ci.yml) | Pushes and pull requests to `main` | Lints and runs the tests, comments the contract report on the pull request and prints the coverage |
+| [`twd-record.yml`](.github/workflows/twd-record.yml) | A pull request gets the `record` label | Records the tests the branch added and comments a link to the videos |
 
-`isDevMode()` is a *function call*, so esbuild cannot prove the branch is dead. It keeps the branch and emits every `await import()` inside it as a lazy chunk — around 580 K of `twd-js` (including a copy of React) that the browser never fetches, because `isDevMode()` returns `false` at runtime. It is dead weight in the deployed artifact rather than a performance bug, and it is easy to miss: the *initial* bundle grows by only ~1 kB, so budgets and Lighthouse stay quiet.
+## Project structure
 
-Two details worth keeping:
-
-- **Default `TWD_ENABLED` to `"false"`** in `options` and opt in under `development`, so a configuration added later cannot silently ship TWD.
-- **Keep the `typeof` check.** A bare `if (TWD_ENABLED)` throws `TWD_ENABLED is not defined` at module scope if the `define` is ever missing — before `bootstrapApplication` runs, so the page renders nothing. The `typeof` form boots normally and just logs a warning.
-
-## Running Tests with TWD
-
-This project uses TWD for testing. Tests are automatically loaded in development mode and can be run through the TWD interface in your browser.
-
-To run the development server with TWD:
-
-```bash
-npm start
+```
+contracts/               # OpenAPI spec the mocks are checked against
+public/mock-sw.js        # TWD service worker, only used in development
+src/
+├── api/                 # API client
+├── app/                 # Routes, navigation, Home, Todos and Not found pages
+├── main.ts              # Starts TWD in development, then the app
+├── styles.css           # Tailwind theme
+└── twd-tests/           # TWD tests and their mocks
+tools/                   # Dev server with code coverage
+twd.config.json          # twd-cli: dev server, contracts, coverage and recording
 ```
 
-Then navigate to `http://localhost:4200/` and access the TWD testing interface. The test files are located in `src/twd-tests/`:
-- `helloWorld.twd.test.ts` - Tests for the home page counter
-- `todoList.twd.test.ts` - Tests for the todo list functionality
+## Other commands
 
-## Adding New Tests
+| Command | What it does |
+|---|---|
+| `npm run build` | Type-checks and builds for production, without TWD or its service worker |
+| `npm test` | Runs the unit tests (`*.spec.ts`) with Vitest |
+| `npm run serve` | Starts only the JSON Server |
 
-To add new TWD tests to this project:
+`ng test` also picks up files ending in `.test.ts`, TWD tests included. The `include` option of the `test` target in `angular.json` limits it to `*.spec.ts`.
 
-1. Create a new test file in `src/twd-tests/` with the `.twd.test.ts` extension
-2. Add the import path to the tests object in `src/main.ts`:
+## Learn more
 
-```typescript
-const tests = {
-  './twd-tests/helloWorld.twd.test.ts': () => import('./twd-tests/helloWorld.twd.test'),
-  './twd-tests/todoList.twd.test.ts': () => import('./twd-tests/todoList.twd.test'),
-  './twd-tests/your-new-test.twd.test.ts': () => import('./twd-tests/your-new-test.twd.test'),
-};
-```
-
-For more information on writing TWD tests, visit the [TWD documentation](https://brikev.github.io/twd/).
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-npm test
-```
-
-Or alternatively:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-- [TWD Documentation](https://brikev.github.io/twd/) - Learn how to write and run tests with TWD
-- [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) - Angular CLI documentation
-- [Angular Documentation](https://angular.dev/) - Complete Angular framework documentation
+- [TWD documentation](https://twd.dev/)
+- [Angular documentation](https://angular.dev/)
+- The same idea in other frameworks: [VanJS](https://github.com/BRIKEV/twd-vanjs-example), [Vue](https://github.com/BRIKEV/twd-vue-example), [Solid](https://github.com/BRIKEV/twd-solid-example) and [Gea](https://github.com/BRIKEV/twd-gea-example)

@@ -1,0 +1,9 @@
+{
+  "builders": {
+    "serve": {
+      "implementation": "./index.js",
+      "schema": "./schema.json",
+      "description": "The Angular dev server, instrumented with Istanbul for code coverage."
+    }
+  }
+}

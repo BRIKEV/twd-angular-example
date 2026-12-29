@@ -4,7 +4,7 @@ import { TodosComponent } from './todos/todos.component';
 import { NotFoundComponent } from './not-found/not-found.component';
 
 export const routes: Routes = [
-  { path: '', component: HomeComponent },
-  { path: 'todos', component: TodosComponent },
-  { path: '**', component: NotFoundComponent },
+  { path: '', component: HomeComponent, title: 'TWD + Angular' },
+  { path: 'todos', component: TodosComponent, title: 'Todos | TWD + Angular' },
+  { path: '**', component: NotFoundComponent, title: 'Page not found | TWD + Angular' },
 ];

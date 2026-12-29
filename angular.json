@@ -34,6 +34,15 @@
           },
           "configurations": {
             "production": {
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public",
+                  "ignore": [
+                    "mock-sw.js"
+                  ]
+                }
+              ],
               "budgets": [
                 {
                   "type": "initial",
@@ -71,8 +80,19 @@
           },
           "defaultConfiguration": "development"
         },
+        "serve-coverage": {
+          "builder": "./tools/coverage-dev-server:serve",
+          "options": {
+            "buildTarget": "twd-angular-example:build:development"
+          }
+        },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "include": [
+              "**/*.spec.ts"
+            ]
+          }
         }
       }
     }

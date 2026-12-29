@@ -11,7 +11,7 @@ export interface Todo {
   date: string;
 }
 
-interface NewTodo {
+export interface NewTodo {
   title: string;
   description: string;
   date: string;

@@ -44,11 +44,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Start mock API
-        run: |
-          nohup npm run serve > json-server.log 2>&1 &
-          npx wait-on http://localhost:3001/api/todos
-
+      # Starts the app from webServer in twd.config.json, as the test workflow does.
       - name: Record the tests this branch added
         id: rec
         uses: BRIKEV/twd-cli/.github/actions/record@a4adb2eda3c7c6a0fac10845e52c4dc391f35d29 # v1.17.0
@@ -71,7 +67,7 @@ jobs:
           if [ "${CLIPS:-0}" = "0" ]; then
             gh pr comment "$PR_NUMBER" --body "Nothing to record: this branch added no TWD tests."
           else
-            gh pr comment "$PR_NUMBER" --body "Recording: ${CLIPS} clip(s), one per test this branch added — [download the artifact](${VIDEO_URL}) and unzip."
+            gh pr comment "$PR_NUMBER" --body "Recording: ${CLIPS} clip(s), one per test this branch added: [download the artifact](${VIDEO_URL}) and unzip."
           fi
 
       # Dropping the label makes a retry one click.
